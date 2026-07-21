@@ -109,6 +109,19 @@ export interface FAQ {
   category: string;
 }
 
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  password: string; // bcrypt hashed password
+  role: 'customer' | 'admin';
+  status: 'active' | 'suspended';
+  avatar?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface DatabaseSchema {
   accounts: AccountListing[];
   orders: Order[];
@@ -117,6 +130,7 @@ interface DatabaseSchema {
   blogs: BlogArticle[];
   reviews: Review[];
   faqs: FAQ[];
+  users: User[];
 }
 
 const DB_FILE_PATH = path.join(process.cwd(), 'db.json');
@@ -428,6 +442,32 @@ const SEED_DATA: DatabaseSchema = {
       answer: 'Yes. However, you must disclose all active links (Twitter, Facebook, Google Play, Apple ID). We recommend unlinking unnecessary services before listing, as accounts with single links are highly valued and sell much faster.',
       category: 'Selling'
     }
+  ],
+  users: [
+    {
+      id: 'usr-admin-01',
+      name: 'VAULT-X Master Admin',
+      email: 'admin@vaultx.com',
+      phone: '+91 9876543210',
+      password: '$2b$10$wkCqTQlYP1KKGZTAzYxJm.V7ziqaVovvGuS6bQO.Q0qDiZpudGFzm', // admin12345
+      role: 'admin',
+      status: 'active',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z'
+    },
+    {
+      id: 'usr-cust-01',
+      name: 'Abhishek Sharma',
+      email: 'customer@vaultx.com',
+      phone: '+91 9123456789',
+      password: '$2b$10$QLb1p6m8.3/AFH1D/OyNF.nnVxG2X99lvv1ZRMgke8zwJ/2gZXX3m', // customer12345
+      role: 'customer',
+      status: 'active',
+      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200',
+      createdAt: '2026-06-01T00:00:00.000Z',
+      updatedAt: '2026-06-01T00:00:00.000Z'
+    }
   ]
 };
 
@@ -439,7 +479,12 @@ function readDb(): DatabaseSchema {
       return SEED_DATA;
     }
     const rawData = fs.readFileSync(DB_FILE_PATH, 'utf-8');
-    return JSON.parse(rawData);
+    const parsed = JSON.parse(rawData);
+    if (!parsed.users) {
+      parsed.users = SEED_DATA.users;
+      fs.writeFileSync(DB_FILE_PATH, JSON.stringify(parsed, null, 2));
+    }
+    return parsed;
   } catch (error) {
     console.error('Error reading DB:', error);
     return SEED_DATA;
@@ -643,5 +688,35 @@ export const db = {
   // FAQs
   getFAQs: () => {
     return readDb().faqs;
+  },
+
+  // Users
+  getUsers: () => {
+    return readDb().users || [];
+  },
+  getUserByEmail: (email: string) => {
+    const users = readDb().users || [];
+    return users.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
+  },
+  getUserById: (id: string) => {
+    const users = readDb().users || [];
+    return users.find(u => u.id === id);
+  },
+  createUser: (user: Omit<User, 'id' | 'createdAt' | 'updatedAt' | 'role' | 'status'> & { role?: 'customer' | 'admin' }) => {
+    const data = readDb();
+    if (!data.users) data.users = [];
+    const now = new Date().toISOString();
+    const newUser: User = {
+      ...user,
+      id: `usr-${Math.floor(100000 + Math.random() * 900000)}`,
+      role: user.role || 'customer',
+      status: 'active',
+      avatar: user.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200',
+      createdAt: now,
+      updatedAt: now
+    };
+    data.users.push(newUser);
+    writeDb(data);
+    return newUser;
   }
 };

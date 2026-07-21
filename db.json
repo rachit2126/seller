@@ -335,5 +335,42 @@
       "answer": "Yes. However, you must disclose all active links (Twitter, Facebook, Google Play, Apple ID). We recommend unlinking unnecessary services before listing, as accounts with single links are highly valued and sell much faster.",
       "category": "Selling"
     }
+  ],
+  "users": [
+    {
+      "id": "usr-admin-01",
+      "name": "VAULT-X Master Admin",
+      "email": "admin@vaultx.com",
+      "phone": "+91 9876543210",
+      "password": "$2b$10$wkCqTQlYP1KKGZTAzYxJm.V7ziqaVovvGuS6bQO.Q0qDiZpudGFzm",
+      "role": "admin",
+      "status": "active",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "usr-cust-01",
+      "name": "Abhishek Sharma",
+      "email": "customer@vaultx.com",
+      "phone": "+91 9123456789",
+      "password": "$2b$10$QLb1p6m8.3/AFH1D/OyNF.nnVxG2X99lvv1ZRMgke8zwJ/2gZXX3m",
+      "role": "customer",
+      "status": "active",
+      "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200",
+      "createdAt": "2026-06-01T00:00:00.000Z",
+      "updatedAt": "2026-06-01T00:00:00.000Z"
+    },
+    {
+      "name": "Test User",
+      "email": "newuser@vaultx.com",
+      "password": "$2b$10$Qz/JBqZPsXpIx7.Bdr4YJuIgk3LBgqnjh0ms7X2XYA9hHgvCUiNVa",
+      "role": "customer",
+      "id": "usr-232136",
+      "status": "active",
+      "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200",
+      "createdAt": "2026-07-21T21:22:15.681Z",
+      "updatedAt": "2026-07-21T21:22:15.681Z"
+    }
   ]
 }

@@ -10,14 +10,18 @@ import CompareTray from './CompareTray';
 import FloatingWhatsApp from './FloatingWhatsApp';
 import { useToastStore } from '@/store/toastStore';
 
+import { useAuthStore } from '@/store/authStore';
+
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
   const toasts = useToastStore((state) => state.toasts);
   const removeToast = useToastStore((state) => state.removeToast);
+  const checkAuth = useAuthStore((state) => state.checkAuth);
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    checkAuth();
+  }, [checkAuth]);
 
   if (!mounted) return <div className="min-h-screen bg-bg-void">{children}</div>;
 

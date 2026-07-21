@@ -6,16 +6,21 @@ import { motion } from 'framer-motion';
 import { Home, Compass, PlusCircle, Heart, User } from 'lucide-react';
 import { useWishlistStore } from '@/store/wishlistStore';
 
+import { useAuthStore } from '@/store/authStore';
+
 export default function MobileNav() {
   const pathname = usePathname();
   const wishlistItems = useWishlistStore((state) => state.items);
+  const user = useAuthStore((state) => state.user);
+
+  const profileHref = user ? (user.role === 'admin' ? '/admin' : '/dashboard/seller') : '/login';
 
   const menuItems = [
     { name: 'Home', href: '/', icon: Home },
     { name: 'Browse', href: '/accounts', icon: Compass },
     { name: 'Sell', href: '/sell', icon: PlusCircle },
     { name: 'Saved', href: '/wishlist', icon: Heart, badge: wishlistItems.length },
-    { name: 'Profile', href: '/dashboard', icon: User },
+    { name: 'Profile', href: profileHref, icon: User },
   ];
 
   return (

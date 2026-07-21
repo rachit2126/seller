@@ -10,40 +10,9 @@ import {
 import ProductCard from '@/components/ProductCard';
 import VideoSlider from '@/components/VideoSlider';
 import HeroSlider from '@/components/HeroSlider';
+import FeaturedCoverflow from '@/components/FeaturedCoverflow';
 import { useToastStore } from '@/store/toastStore';
-
-interface AccountListing {
-  id: string;
-  name: string;
-  slug: string;
-  level: number;
-  rank: string;
-  kd: number;
-  popularity: number;
-  uc: number;
-  price: number;
-  oldPrice: number;
-  verified: boolean;
-  featured: boolean;
-  liveStock: boolean;
-  tier: 'mythic' | 'legendary' | 'standard';
-  region: string;
-  images: string[];
-  mythicSetsCount: number;
-  gunSkinsCount: number;
-  xsuitsCount: number;
-  vehiclesCount: number;
-  emotesCount: number;
-  companionsCount: number;
-  inventoryChips: string[];
-  seller: {
-    name: string;
-    rating: number;
-    responseTime: string;
-    verified: boolean;
-  };
-  sold: boolean;
-}
+import { AccountListing } from '@/utils/db';
 
 export default function HomePage() {
   const [accounts, setAccounts] = useState<AccountListing[]>([]);
@@ -150,41 +119,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. FEATURED COLLECTION */}
-      <section className="py-20 relative z-10 px-6 max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10">
-          <div>
-            <h2 className="text-2xl md:text-4xl font-display font-bold text-white">
-              Featured Luxury Listings
-            </h2>
-            <p className="text-sm text-text-secondary mt-2">
-              Hand-picked verified premium inventories currently open for bidding.
-            </p>
-          </div>
-          <Link href="/accounts" className="text-xs font-bold text-purple-neon hover:text-white mt-4 md:mt-0 transition-colors flex items-center gap-1 uppercase tracking-wider">
-            View All accounts ({accounts.length})
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 3 }).map((_, idx) => (
-              <div key={idx} className="h-[380px] rounded-2xl bg-white/[0.02] border border-white/5 animate-pulse" />
-            ))}
-          </div>
-        ) : featuredAccounts.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredAccounts.map((account) => (
-              <ProductCard key={account.id} {...account} />
-            ))}
-          </div>
-        ) : (
-          <div className="p-12 text-center rounded-2xl bg-white/[0.01] border border-white/5">
-            <span className="text-sm text-text-secondary block">No featured accounts available.</span>
-          </div>
-        )}
-      </section>
+      {/* 3. FEATURED COLLECTION — 3D COVERFLOW SLIDER */}
+      <FeaturedCoverflow accounts={featuredAccounts} loading={loading} />
 
       {/* 4. ACCOUNT CATEGORIES GRID */}
       <section className="py-20 bg-white/[0.01] border-y border-white/5 relative z-10">
