@@ -8,6 +8,7 @@ import MobileNav from './MobileNav';
 import LoadingScreen from './LoadingScreen';
 import CompareTray from './CompareTray';
 import FloatingWhatsApp from './FloatingWhatsApp';
+import GunCursor from './GunCursor';
 import { useToastStore } from '@/store/toastStore';
 
 import { useAuthStore } from '@/store/authStore';
@@ -27,6 +28,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <GunCursor />
       <LoadingScreen />
       <Navbar />
       <main className="min-h-screen pb-28 md:pb-8 pt-0 md:pt-28">
