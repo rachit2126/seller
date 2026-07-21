@@ -1,0 +1,32 @@
+import { NextResponse } from 'next/server';
+import { db } from '@/utils/db';
+
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const page     = Math.max(1, parseInt(searchParams.get('page')     ?? '1',  10));
+    const limit    = Math.max(1, parseInt(searchParams.get('limit')    ?? '12', 10));
+    const category = searchParams.get('category') ?? 'all';
+
+    let all = db.getBlogs();
+    if (category !== 'all') all = all.filter((b) => b.category === category);
+
+    const total      = all.length;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const safePage   = Math.min(page, totalPages);
+    const data       = all.slice((safePage - 1) * limit, safePage * limit);
+
+    return NextResponse.json({
+      success: true,
+      data,
+      page: safePage,
+      limit,
+      total,
+      totalPages,
+      hasNext:     safePage < totalPages,
+      hasPrevious: safePage > 1,
+    });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
