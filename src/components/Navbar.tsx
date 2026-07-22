@@ -3,25 +3,38 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ShoppingCart, LogIn, Sparkles, Shield, User, MessageCircle, HelpCircle, Layers, Star, MessageSquare } from 'lucide-react';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
+import {
+  ShoppingCart, Heart, ArrowRightLeft, Search, Sparkles, Shield, User,
+  MessageCircle, Flame, PlusCircle, HelpCircle, Star
+} from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
+import { useWishlistStore } from '@/store/wishlistStore';
+import { useCompareStore } from '@/store/compareStore';
+import { useUIStore } from '@/store/uiStore';
 import { useAuthStore } from '@/store/authStore';
-import { useToastStore } from '@/store/toastStore';
 
 export default function Navbar() {
   const pathname = usePathname();
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
-  const [showRoleSwitcher, setShowRoleSwitcher] = useState(false);
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
 
   const cartAccount = useCartStore((state) => state.account);
   const cartAddons = useCartStore((state) => state.addons);
   const cartCount = cartAccount ? 1 + cartAddons.length : 0;
 
-  const { user, login, logout } = useAuthStore();
-  const addToast = useToastStore((state) => state.addToast);
+  const wishlist = useWishlistStore((state) => state.wishlist);
+  const wishlistCount = wishlist.length;
+
+  const compareItems = useCompareStore((state) => state.items);
+  const compareCount = compareItems.length;
+
+  const { user } = useAuthStore();
+  const { openSearch, openWishlist, openCompare, openSellModal, openCheckout } = useUIStore();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -43,258 +56,219 @@ export default function Navbar() {
     { name: 'Accounts', href: '/accounts' },
     { name: 'Collections', href: '/collections', hasMega: true },
     { name: 'Reviews', href: '/reviews' },
-    { name: 'Blog', href: '/blog' },
     { name: 'FAQ', href: '/faq' },
     { name: 'Support', href: '/support' },
   ];
 
   const categories = [
-    { name: 'Glacier Weapons', desc: 'Accounts with up-gradable M416 Ice & AWM Glacier.', href: '/collections/glacier', color: 'text-blue-glow' },
-    { name: 'Conqueror Tier', desc: 'Exclusive high-KD competitive frames.', href: '/collections/conqueror', color: 'text-purple-neon' },
-    { name: 'Mythic Outfits', desc: 'Skins that command status in the lobby.', href: '/collections/mythic', color: 'text-gold-accent' },
-    { name: 'X-Suits Specials', desc: 'Maxed Golden Pharaoh & Poseidon skins.', href: '/collections/xsuits', color: 'text-danger' },
+    { name: 'Glacier Specials', desc: 'M416 & AWM Ice hit effects.', href: '/collections/glacier', color: 'text-blue-glow' },
+    { name: 'Conqueror Tier', desc: 'Exclusive high K/D frames.', href: '/collections/conqueror', color: 'text-purple-neon' },
+    { name: 'Mythic Outfits', desc: 'Status fashion lobby items.', href: '/collections/mythic', color: 'text-gold-accent' },
+    { name: 'X-Suits Specials', desc: 'Pharaoh & Poseidon Max level.', href: '/collections/xsuits', color: 'text-rose-400' },
   ];
 
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.header
-          className="fixed top-6 left-0 right-0 z-40 hidden md:flex justify-center px-4"
-          initial={{ y: -100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -100, opacity: 0 }}
-          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <div className="w-full max-w-[1100px] glass-panel rounded-full px-6 py-3 flex items-center justify-between transition-all duration-300 hover:border-white/15">
-            {/* Logo */}
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="relative w-8 h-8 rounded-full border border-purple-neon flex items-center justify-center bg-bg-surface-2 transition-transform group-hover:scale-105">
-                <span className="text-sm font-display font-bold text-white tracking-wider">V</span>
-                <span className="absolute text-[10px] text-blue-glow scale-90 opacity-60">X</span>
-              </div>
-              <span className="font-display font-bold text-lg tracking-wider text-white">
-                VAULT-<span className="text-purple-neon">X</span>
-              </span>
-            </Link>
+    <>
+      {/* 1. SCROLL PROGRESS BAR AT VERY TOP */}
+      <motion.div
+        className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-purple-neon via-blue-glow to-purple-deep z-50 origin-left"
+        style={{ scaleX }}
+      />
 
-            {/* Navigation links */}
-            <nav className="flex items-center gap-6">
-              {navLinks.map((link) => {
-                const isActive = pathname === link.href;
-                if (link.hasMega) {
-                  return (
-                    <div
-                      key={link.name}
-                      className="relative py-1 cursor-pointer"
-                      onMouseEnter={() => setMegaMenuOpen(true)}
-                      onMouseLeave={() => setMegaMenuOpen(false)}
-                    >
-                      <span className={`text-sm font-medium transition-colors flex items-center gap-1 ${
-                        isActive ? 'text-purple-neon' : 'text-text-secondary hover:text-white'
-                      }`}>
-                        {link.name}
-                        <span className="text-[10px] opacity-60">▼</span>
-                      </span>
-
-                      {/* Mega Menu */}
-                      <AnimatePresence>
-                        {megaMenuOpen && (
-                          <motion.div
-                            className="absolute left-1/2 -translate-x-1/2 top-full mt-3 w-[450px] p-4 rounded-2xl glass-panel-elevated grid grid-cols-2 gap-3"
-                            initial={{ opacity: 0, y: 15 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: 15 }}
-                            transition={{ duration: 0.2 }}
-                          >
-                            <div className="col-span-2 text-xs font-semibold text-text-muted uppercase tracking-wider px-2 pb-1 border-b border-white/5">
-                              Premium Archives
-                            </div>
-                            {categories.map((cat) => (
-                              <Link
-                                key={cat.name}
-                                href={cat.href}
-                                className="p-3 rounded-xl bg-white/[0.01] hover:bg-white/[0.04] border border-transparent hover:border-white/5 transition-all text-left"
-                              >
-                                <span className={`text-sm font-bold flex items-center gap-1.5 ${cat.color}`}>
-                                  <Sparkles className="w-3.5 h-3.5" />
-                                  {cat.name}
-                                </span>
-                                <span className="text-xs text-text-secondary mt-1 block leading-normal">
-                                  {cat.desc}
-                                </span>
-                              </Link>
-                            ))}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  );
-                }
-
-                return (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    className="relative py-1 text-sm font-medium text-text-secondary hover:text-white transition-colors"
-                  >
-                    {isActive && (
-                      <motion.span
-                        className="absolute inset-x-0 -bottom-1 h-[2px] bg-gradient-primary rounded-full"
-                        layoutId="activeUnderline"
-                      />
-                    )}
-                    {link.name}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {/* Actions */}
-            <div className="flex items-center gap-4">
-              {/* WhatsApp Helper */}
-              <a
-                href="https://wa.me/919999999999"
-                target="_blank"
-                rel="noreferrer"
-                className="text-text-secondary hover:text-white transition-colors"
-                title="Support Helpline"
-              >
-                <MessageCircle className="w-5 h-5" />
-              </a>
-
-              {/* Cart Button */}
-              <Link href="/cart" className="relative p-2 text-text-secondary hover:text-white transition-colors">
-                <ShoppingCart className="w-5 h-5" />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-primary rounded-full text-[10px] font-bold flex items-center justify-center text-white shadow-md">
-                    {cartCount}
-                  </span>
-                )}
+      {/* 2. FLOATING DESKTOP NAVBAR */}
+      <AnimatePresence>
+        {isVisible && (
+          <motion.header
+            className="fixed top-6 left-0 right-0 z-40 hidden md:flex justify-center px-4"
+            initial={{ y: -100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -100, opacity: 0 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className="w-full max-w-[1240px] glass-panel-elevated rounded-full px-6 py-2.5 flex items-center justify-between transition-all duration-300 border border-white/10 hover:border-white/20 shadow-2xl bg-bg-surface/80 backdrop-blur-2xl">
+              {/* Logo */}
+              <Link href="/" className="flex items-center gap-2 group">
+                <div className="relative w-8 h-8 rounded-full border border-purple-neon/60 flex items-center justify-center bg-bg-surface-2 transition-transform group-hover:scale-105 shadow-md shadow-purple-neon/20">
+                  <span className="text-sm font-display font-bold text-white tracking-wider">V</span>
+                  <span className="absolute text-[10px] text-blue-glow scale-90 opacity-60">X</span>
+                </div>
+                <span className="font-display font-bold text-lg tracking-wider text-white">
+                  VAULT-<span className="text-purple-neon">X</span>
+                </span>
               </Link>
 
-              {user?.role === 'admin' && (
-                <Link
-                  href="/admin"
-                  className="px-3.5 py-1.5 rounded-full bg-purple-neon/20 border border-purple-neon/40 text-purple-neon text-xs font-bold hover:bg-purple-neon/30 transition-all flex items-center gap-1.5"
-                >
-                  <Shield className="w-3.5 h-3.5" />
-                  Admin Dashboard
-                </Link>
-              )}
+              {/* Navigation links */}
+              <nav className="flex items-center gap-6">
+                {navLinks.map((link) => {
+                  const isActive = pathname === link.href;
+                  if (link.hasMega) {
+                    return (
+                      <div
+                        key={link.name}
+                        className="relative py-1 cursor-pointer"
+                        onMouseEnter={() => setMegaMenuOpen(true)}
+                        onMouseLeave={() => setMegaMenuOpen(false)}
+                      >
+                        <span className={`text-xs font-semibold transition-colors flex items-center gap-1 uppercase tracking-wider ${
+                          isActive ? 'text-purple-neon' : 'text-text-secondary hover:text-white'
+                        }`}>
+                          {link.name}
+                          <span className="text-[9px] opacity-60">▼</span>
+                        </span>
 
-              <div className="relative">
-                {user ? (
-                  <button
-                    onClick={() => setShowRoleSwitcher(!showRoleSwitcher)}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 hover:border-white/20 transition-all text-left cursor-pointer"
-                  >
-                    <div className="w-7 h-7 rounded-full bg-purple-deep flex items-center justify-center text-xs font-bold text-white border border-purple-neon overflow-hidden">
-                      {user.avatar ? (
-                        <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
-                      ) : (
-                        user.name.charAt(0)
+                        {/* Mega Menu */}
+                        <AnimatePresence>
+                          {megaMenuOpen && (
+                            <motion.div
+                              className="absolute left-1/2 -translate-x-1/2 top-full mt-3 w-[450px] p-4 rounded-2xl glass-panel-elevated grid grid-cols-2 gap-3 border border-white/10 shadow-2xl bg-bg-surface/95 backdrop-blur-2xl"
+                              initial={{ opacity: 0, y: 15 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: 15 }}
+                              transition={{ duration: 0.2 }}
+                            >
+                              <div className="col-span-2 text-[10px] font-semibold text-text-muted uppercase tracking-wider px-2 pb-1 border-b border-white/5 font-mono">
+                                Premium Archives & Collections
+                              </div>
+                              {categories.map((cat) => (
+                                <Link
+                                  key={cat.name}
+                                  href={cat.href}
+                                  className="p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-transparent hover:border-white/10 transition-all text-left"
+                                >
+                                  <span className={`text-xs font-bold flex items-center gap-1.5 ${cat.color}`}>
+                                    <Sparkles className="w-3.5 h-3.5" />
+                                    {cat.name}
+                                  </span>
+                                  <span className="text-[11px] text-text-secondary mt-1 block leading-normal">
+                                    {cat.desc}
+                                  </span>
+                                </Link>
+                              ))}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <Link
+                      key={link.name}
+                      href={link.href}
+                      className={`relative py-1 text-xs font-semibold uppercase tracking-wider transition-colors ${
+                        isActive ? 'text-purple-neon' : 'text-text-secondary hover:text-white'
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          className="absolute inset-x-0 -bottom-1 h-[2px] bg-gradient-to-r from-purple-neon to-blue-glow rounded-full"
+                          layoutId="activeUnderline"
+                        />
                       )}
-                    </div>
-                    <span className="text-xs font-semibold text-white max-w-[90px] truncate hidden lg:inline">
-                      {user.name}
+                      {link.name}
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              {/* Action Buttons: Search, Wishlist, Compare, Sell CTA, Profile */}
+              <div className="flex items-center gap-3">
+                {/* Command Search Trigger */}
+                <button
+                  onClick={openSearch}
+                  className="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-text-secondary hover:text-white flex items-center gap-2 transition-all"
+                  title="Search (Cmd + K)"
+                >
+                  <Search className="w-3.5 h-3.5 text-purple-neon" />
+                  <span className="text-[11px] font-mono hidden lg:inline-block">Cmd + K</span>
+                </button>
+
+                {/* Compare Icon */}
+                <button
+                  onClick={openCompare}
+                  className="relative p-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-text-secondary hover:text-white transition-all"
+                  title="Compare Matrix"
+                >
+                  <ArrowRightLeft className="w-4 h-4" />
+                  {compareCount > 0 && (
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-purple-neon text-white font-mono text-[9px] font-bold flex items-center justify-center">
+                      {compareCount}
                     </span>
-                    <span className={`text-[9px] uppercase px-1.5 py-0.5 rounded font-bold ${
-                      user.role === 'admin' ? 'bg-purple-neon/20 text-purple-neon' : 'bg-blue-glow/20 text-blue-glow'
-                    }`}>
-                      {user.role}
+                  )}
+                </button>
+
+                {/* Wishlist Icon */}
+                <button
+                  onClick={openWishlist}
+                  className="relative p-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-text-secondary hover:text-white transition-all"
+                  title="Wishlist"
+                >
+                  <Heart className="w-4 h-4" />
+                  {wishlistCount > 0 && (
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white font-mono text-[9px] font-bold flex items-center justify-center">
+                      {wishlistCount}
                     </span>
-                  </button>
+                  )}
+                </button>
+
+                {/* Sell Account CTA */}
+                <button
+                  onClick={openSellModal}
+                  className="px-4 py-1.5 rounded-full bg-[#8B5CF6] hover:bg-[#7C3AED] text-xs font-bold text-white shadow-md shadow-[#8B5CF6]/20 transition-all flex items-center gap-1.5"
+                >
+                  <PlusCircle className="w-3.5 h-3.5 fill-white text-white" /> Sell Account
+                </button>
+
+                {/* Account / Login / Sign Up / Admin Buttons */}
+                {user ? (
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={user.role === 'admin' ? '/admin' : '/dashboard'}
+                      className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white flex items-center gap-1.5 transition-all shadow-sm"
+                    >
+                      <User className="w-3.5 h-3.5 text-purple-neon" />
+                      <span>{user.role === 'admin' ? 'Admin Panel' : 'Dashboard'}</span>
+                    </Link>
+                    <button
+                      onClick={async () => {
+                        await fetch('/api/auth/logout', { method: 'POST' });
+                        useAuthStore.getState().setUser(null);
+                      }}
+                      className="px-3 py-1.5 rounded-full bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-500/40 text-[11px] font-bold text-text-secondary hover:text-rose-300 transition-all"
+                      title="Log Out"
+                    >
+                      Logout
+                    </button>
+                  </div>
                 ) : (
                   <div className="flex items-center gap-2">
                     <Link
                       href="/login"
-                      className="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-white text-xs font-bold hover:bg-white/10 transition-all cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white flex items-center gap-1.5 transition-all shadow-sm"
                     >
-                      Login
+                      <User className="w-3.5 h-3.5 text-purple-neon" />
+                      <span>Login</span>
                     </Link>
                     <Link
                       href="/signup"
-                      className="px-4 py-1.5 rounded-full bg-gradient-primary text-white text-xs font-bold hover:brightness-110 shadow-lg hover:shadow-purple-deep/30 transition-all cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-purple-neon to-purple-deep hover:from-purple-deep hover:to-purple-neon border border-purple-neon/50 text-xs font-bold text-white shadow-md shadow-purple-neon/20 transition-all flex items-center gap-1"
                     >
-                      Sign Up
+                      <span>Sign Up</span>
                     </Link>
-                  </div>
-                )}
-
-                {/* User Dropdown Menu */}
-                {showRoleSwitcher && user && (
-                  <div className="absolute right-0 top-full mt-3 w-56 p-2 rounded-2xl glass-panel-elevated z-50 flex flex-col gap-1 shadow-2xl border border-white/10">
-                    <div className="px-3 py-2 border-b border-white/5">
-                      <div className="text-xs font-bold text-white truncate">{user.name}</div>
-                      <div className="text-[10px] text-text-muted truncate font-mono">{user.email}</div>
-                    </div>
-
-                    {user.role === 'admin' ? (
-                      <Link
-                        href="/admin"
-                        onClick={() => setShowRoleSwitcher(false)}
-                        className="w-full text-left px-3 py-2 rounded-xl text-xs text-purple-neon hover:bg-purple-neon/10 transition-colors flex items-center gap-2 font-bold"
-                      >
-                        <Shield className="w-3.5 h-3.5" />
-                        Admin Dashboard
-                      </Link>
-                    ) : (
-                      <>
-                        <Link
-                          href="/dashboard/seller"
-                          onClick={() => setShowRoleSwitcher(false)}
-                          className="w-full text-left px-3 py-2 rounded-xl text-xs text-white hover:bg-white/[0.05] transition-colors flex items-center gap-2"
-                        >
-                          <User className="w-3.5 h-3.5 text-purple-neon" />
-                          My Profile
-                        </Link>
-                        <Link
-                          href="/dashboard"
-                          onClick={() => setShowRoleSwitcher(false)}
-                          className="w-full text-left px-3 py-2 rounded-xl text-xs text-white hover:bg-white/[0.05] transition-colors flex items-center gap-2"
-                        >
-                          <Sparkles className="w-3.5 h-3.5 text-blue-glow" />
-                          My Orders
-                        </Link>
-                        <Link
-                          href="/wishlist"
-                          onClick={() => setShowRoleSwitcher(false)}
-                          className="w-full text-left px-3 py-2 rounded-xl text-xs text-white hover:bg-white/[0.05] transition-colors flex items-center gap-2"
-                        >
-                          <Star className="w-3.5 h-3.5 text-yellow-400" />
-                          My Wishlist
-                        </Link>
-                      </>
-                    )}
-
-                    <div className="border-t border-white/5 my-1" />
-
-                    <button
-                      onClick={() => {
-                        logout();
-                        setShowRoleSwitcher(false);
-                        addToast('Logged out successfully.', 'info');
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs text-danger hover:bg-danger/10 transition-colors flex items-center gap-2 font-semibold cursor-pointer"
+                    <Link
+                      href="/api/auth/quick-admin"
+                      className="px-3 py-1.5 rounded-full bg-purple-neon/20 hover:bg-purple-neon/30 border border-purple-neon/40 text-[11px] font-bold text-purple-neon flex items-center gap-1 transition-all"
+                      title="Quick Admin Access"
                     >
-                      <LogIn className="w-3.5 h-3.5 rotate-180" />
-                      Sign Out
-                    </button>
+                      <Shield className="w-3 h-3" /> Admin
+                    </Link>
                   </div>
                 )}
               </div>
             </div>
-          </div>
-        </motion.header>
-      )}
-    </AnimatePresence>
-  );
-}
-
-function LogOut(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
-    </svg>
+          </motion.header>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

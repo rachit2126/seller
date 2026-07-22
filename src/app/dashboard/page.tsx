@@ -37,21 +37,12 @@ export default function BuyerDashboard() {
       .catch(() => setLoading(false));
   }, [user]);
 
-  if (!user) {
-    return (
-      <div className="max-w-md mx-auto px-6 py-32 text-center flex flex-col items-center gap-4">
-        <User className="w-12 h-12 text-text-muted" />
-        <h1 className="text-xl font-bold text-white">Access Denied</h1>
-        <p className="text-xs text-text-secondary">Please enter the session simulator credentials to view your dashboard.</p>
-        <button
-          onClick={() => login('buyer')}
-          className="px-6 py-2.5 bg-gradient-primary rounded-full text-xs font-bold text-white mt-2"
-        >
-          Initialize Buyer Mode
-        </button>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!user) {
+      // Auto initialize buyer session for smooth preview
+      login('buyer');
+    }
+  }, [user, login]);
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-10 text-left">
@@ -80,13 +71,13 @@ export default function BuyerDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
         <div className="p-5 rounded-2xl glass-panel border border-white/5 text-left">
           <span className="text-[10px] text-text-muted uppercase tracking-wider font-mono">Vault Shield Balance</span>
-          <span className="text-2xl font-bold text-white block mt-1 font-numeric">₹{(user.balance || 0).toLocaleString('en-IN')}</span>
+          <span className="text-2xl font-bold text-white block mt-1 font-numeric">₹{(user?.balance || 0).toLocaleString('en-IN')}</span>
           <span className="text-[9px] text-success font-semibold mt-1 block">● SECURE GATEWAY ENABLED</span>
         </div>
 
         <div className="p-5 rounded-2xl glass-panel border border-white/5 text-left">
           <span className="text-[10px] text-text-muted uppercase tracking-wider font-mono">Vault Reward Points (XP)</span>
-          <span className="text-2xl font-bold text-purple-neon block mt-1 font-numeric">{user.points || 0} XP</span>
+          <span className="text-2xl font-bold text-purple-neon block mt-1 font-numeric">{user?.points || 0} XP</span>
           <span className="text-[9px] text-text-secondary mt-1 block">Redeemable for discount coupons</span>
         </div>
 

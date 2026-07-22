@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { useToastStore } from '@/store/toastStore';
 import { Pagination } from '@/components/Pagination';
+import MediaManager from '@/components/admin/MediaManager';
+import { MediaImageObject, MediaVideoObject } from '@/utils/db';
 
 const PAGE_SIZES = { accounts: 20, orders: 20, kyc: 30, disputes: 20 };
 
@@ -80,6 +82,57 @@ export default function AdminDashboard() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editPrice, setEditPrice] = useState(0);
   const [editName, setEditName] = useState('');
+
+  // Global Media System State
+  const [globalImages, setGlobalImages] = useState<MediaImageObject[]>([
+    {
+      id: 'img-1',
+      url: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1200',
+      thumbnail: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=300',
+      alt: 'M416 Glacier Max Crate',
+      title: 'M416 Glacier Max',
+      isPrimary: true,
+      folder: 'Weapon Images',
+      size: 1024500,
+      createdAt: new Date().toISOString()
+    },
+    {
+      id: 'img-2',
+      url: 'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?q=80&w=1200',
+      thumbnail: 'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?q=80&w=300',
+      alt: 'Pharaoh X-Suit Lvl 6 Entry',
+      title: 'Pharaoh X-Suit',
+      isPrimary: false,
+      folder: 'Hero Images',
+      size: 1854000,
+      createdAt: new Date().toISOString()
+    },
+    {
+      id: 'img-3',
+      url: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=1200',
+      thumbnail: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=300',
+      alt: 'Tesla Roadster Gold Vehicle',
+      title: 'Tesla Gold',
+      isPrimary: false,
+      folder: 'Vehicle Images',
+      size: 940000,
+      createdAt: new Date().toISOString()
+    }
+  ]);
+
+  const [globalVideos, setGlobalVideos] = useState<MediaVideoObject[]>([
+    {
+      id: 'vid-1',
+      url: 'https://assets.mixkit.co/videos/preview/mixkit-gaming-room-with-neon-lights-and-computers-42171-large.mp4',
+      poster: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=600',
+      thumbnail: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=300',
+      duration: '00:45',
+      title: 'Lobby Showcase 4K',
+      folder: 'Videos',
+      size: 4500000,
+      createdAt: new Date().toISOString()
+    }
+  ]);
 
   // Add Product Form states
   const [showAddForm, setShowAddForm] = useState(false);
@@ -371,6 +424,14 @@ export default function AdminDashboard() {
             📦 Listings CRUD
           </button>
           <button
+            onClick={() => setActiveTab('media')}
+            className={`w-full px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-left transition-colors ${
+              activeTab === 'media' ? 'bg-purple-neon/15 text-purple-neon font-extrabold shadow-sm' : 'text-text-secondary hover:bg-white/[0.02]'
+            }`}
+          >
+            🖼️ Media Management
+          </button>
+          <button
             onClick={() => setActiveTab('orders')}
             className={`w-full px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-left transition-colors ${
               activeTab === 'orders' ? 'bg-purple-neon/15 text-purple-neon' : 'text-text-secondary hover:bg-white/[0.02]'
@@ -428,6 +489,15 @@ export default function AdminDashboard() {
                 </div>
               </div>
             </div>
+          )}
+
+          {activeTab === 'media' && (
+            <MediaManager
+              images={globalImages}
+              videos={globalVideos}
+              onUpdateImages={setGlobalImages}
+              onUpdateVideos={setGlobalVideos}
+            />
           )}
 
           {activeTab === 'listings' && (

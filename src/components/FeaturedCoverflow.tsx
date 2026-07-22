@@ -56,8 +56,8 @@ export default function FeaturedCoverflow({ accounts, loading }: FeaturedCoverfl
       {/* HEADER */}
       <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 max-w-6xl mx-auto">
         <div className="gsap-fade-up">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-neon/10 border border-purple-neon/20 text-purple-neon text-[11px] font-mono font-bold tracking-widest uppercase mb-3">
-            ✨ Exclusive Inventory
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-warm-gold/10 border border-warm-gold/30 text-warm-gold text-[11px] font-mono font-bold tracking-widest uppercase mb-3">
+            ⚔️ ANCIENT RUINS · FEATURED COVERFLOW
           </div>
           <h2 className="text-3xl md:text-5xl font-display font-bold text-white tracking-tight">
             Featured Luxury Listings
@@ -158,16 +158,16 @@ export default function FeaturedCoverflow({ accounts, loading }: FeaturedCoverfl
             className="w-full !pb-14 !pt-2"
           >
             {displayAccounts.map((account, index) => (
-              <SwiperSlide key={`${account.id}-${index}`} className="!w-[340px] sm:!w-[370px]">
+              <SwiperSlide key={`${account.id}-${index}`} className="!w-[290px] sm:!w-[340px] md:!w-[370px]">
                 {({ isActive }) => (
                   <div
                     className={`product-card-container rounded-3xl transition-all duration-500 ease-out ${
                       isActive
-                        ? 'scale-100 opacity-100 shadow-[0_0_35px_rgba(155,92,255,0.3)] border-2 border-purple-neon/50 hover:scale-[1.03] hover:shadow-[0_0_45px_rgba(155,92,255,0.55)]'
+                        ? 'scale-100 opacity-100 shadow-[0_0_35px_rgba(200,155,60,0.4)] border-2 border-warm-gold/60 hover:scale-[1.03] hover:shadow-[0_0_45px_rgba(255,154,47,0.6)]'
                         : 'scale-[0.88] opacity-75 hover:opacity-95'
                     }`}
                   >
-                    <ProductCard {...account} />
+                    <ProductCard account={account} />
                   </div>
                 )}
               </SwiperSlide>

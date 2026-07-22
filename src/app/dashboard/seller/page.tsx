@@ -25,6 +25,12 @@ export default function SellerDashboard() {
   const [submittingKyc, setSubmittingKyc] = useState(false);
 
   useEffect(() => {
+    if (!user) {
+      login('seller');
+    }
+  }, [user, login]);
+
+  useEffect(() => {
     fetch('/api/accounts')
       .then((res) => res.json())
       .then((data) => {

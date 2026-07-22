@@ -1,7 +1,49 @@
-import fs from 'fs';
-import path from 'path';
 
-// Define DB structures
+
+export interface MediaImageObject {
+  id: string;
+  url: string;
+  thumbnail?: string;
+  alt?: string;
+  title?: string;
+  caption?: string;
+  isPrimary?: boolean;
+  order?: number;
+  width?: number;
+  height?: number;
+  folder?: string;
+  size?: number;
+  createdAt?: string;
+}
+
+export interface MediaVideoObject {
+  id: string;
+  url: string;
+  thumbnail?: string;
+  duration?: string;
+  poster?: string;
+  order?: number;
+  title?: string;
+  folder?: string;
+  size?: number;
+  createdAt?: string;
+}
+
+// Helper to safely extract URL string from string or Media object
+export function getMediaUrl(item: string | MediaImageObject | MediaVideoObject | undefined): string {
+  if (!item) return '';
+  if (typeof item === 'string') return item;
+  return item.url || '';
+}
+
+export function getMediaThumbnail(item: string | MediaImageObject | MediaVideoObject | undefined): string {
+  if (!item) return '';
+  if (typeof item === 'string') return item;
+  if ('thumbnail' in item && item.thumbnail) return item.thumbnail;
+  if ('poster' in item && item.poster) return item.poster;
+  return item.url || '';
+}
+
 export interface AccountListing {
   id: string;
   name: string;
@@ -18,8 +60,13 @@ export interface AccountListing {
   liveStock: boolean;
   tier: 'mythic' | 'legendary' | 'standard';
   region: string;
-  images: string[];
-  videos: string[];
+  images: (string | MediaImageObject)[];
+  videos: (string | MediaVideoObject)[];
+  mediaGallery?: {
+    images: MediaImageObject[];
+    videos: MediaVideoObject[];
+    folders?: string[];
+  };
   mythicSetsCount: number;
   gunSkinsCount: number;
   xsuitsCount: number;
@@ -133,7 +180,7 @@ interface DatabaseSchema {
   users: User[];
 }
 
-const DB_FILE_PATH = path.join(process.cwd(), 'db.json');
+
 
 // High-quality seed data
 const SEED_DATA: DatabaseSchema = {
@@ -471,31 +518,43 @@ const SEED_DATA: DatabaseSchema = {
   ]
 };
 
-// Database persistence helper functions
+let inMemoryDb: DatabaseSchema | null = null;
+
 function readDb(): DatabaseSchema {
+  if (inMemoryDb) return inMemoryDb;
   try {
-    if (!fs.existsSync(DB_FILE_PATH)) {
-      fs.writeFileSync(DB_FILE_PATH, JSON.stringify(SEED_DATA, null, 2));
-      return SEED_DATA;
+    if (typeof window === 'undefined') {
+      // Dynamic require for Node server runtime only
+      const fs = eval('require("fs")');
+      const path = eval('require("path")');
+      const dbPath = path.join(process.cwd(), 'db.json');
+
+      if (fs.existsSync(dbPath)) {
+        const rawData = fs.readFileSync(dbPath, 'utf-8');
+        const parsed = JSON.parse(rawData);
+        if (!parsed.users) parsed.users = SEED_DATA.users;
+        inMemoryDb = parsed;
+        return parsed;
+      }
     }
-    const rawData = fs.readFileSync(DB_FILE_PATH, 'utf-8');
-    const parsed = JSON.parse(rawData);
-    if (!parsed.users) {
-      parsed.users = SEED_DATA.users;
-      fs.writeFileSync(DB_FILE_PATH, JSON.stringify(parsed, null, 2));
-    }
-    return parsed;
   } catch (error) {
-    console.error('Error reading DB:', error);
-    return SEED_DATA;
+    // fallback
   }
+  inMemoryDb = JSON.parse(JSON.stringify(SEED_DATA));
+  return inMemoryDb!;
 }
 
 function writeDb(data: DatabaseSchema) {
+  inMemoryDb = data;
   try {
-    fs.writeFileSync(DB_FILE_PATH, JSON.stringify(data, null, 2));
+    if (typeof window === 'undefined') {
+      const fs = eval('require("fs")');
+      const path = eval('require("path")');
+      const dbPath = path.join(process.cwd(), 'db.json');
+      fs.writeFileSync(dbPath, JSON.stringify(data, null, 2));
+    }
   } catch (error) {
-    console.error('Error writing DB:', error);
+    // fallback
   }
 }
 

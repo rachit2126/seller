@@ -5,39 +5,7 @@ import Link from 'next/link';
 import { Heart, Bell, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useWishlistStore } from '@/store/wishlistStore';
 import ProductCard from '@/components/ProductCard';
-
-interface AccountListing {
-  id: string;
-  name: string;
-  slug: string;
-  level: number;
-  rank: string;
-  kd: number;
-  popularity: number;
-  uc: number;
-  price: number;
-  oldPrice: number;
-  verified: boolean;
-  featured: boolean;
-  liveStock: boolean;
-  tier: 'mythic' | 'legendary' | 'standard';
-  region: string;
-  images: string[];
-  mythicSetsCount: number;
-  gunSkinsCount: number;
-  xsuitsCount: number;
-  vehiclesCount: number;
-  emotesCount: number;
-  companionsCount: number;
-  inventoryChips: string[];
-  seller: {
-    name: string;
-    rating: number;
-    responseTime: string;
-    verified: boolean;
-  };
-  sold: boolean;
-}
+import { AccountListing } from '@/utils/db';
 
 export default function WishlistPage() {
   const { items } = useWishlistStore();
@@ -88,7 +56,7 @@ export default function WishlistPage() {
       ) : savedAccounts.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {savedAccounts.map((account) => (
-            <ProductCard key={account.id} {...account} />
+            <ProductCard key={account.id} account={account} />
           ))}
         </div>
       ) : (

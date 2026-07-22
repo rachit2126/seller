@@ -63,10 +63,33 @@ function LoginForm() {
     }
   };
 
-  const handleQuickLogin = (demoEmail: string, demoPass: string) => {
+  const handleQuickLogin = async (demoEmail: string, demoPass: string) => {
     setEmail(demoEmail);
     setPassword(demoPass);
     setErrorMsg('');
+    setLoading(true);
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: demoEmail, password: demoPass, rememberMe: true }),
+      });
+
+      const data = await res.json();
+      setLoading(false);
+
+      if (data.success && data.user) {
+        setUser(data.user);
+        addToast(`Activated ${data.user.role.toUpperCase()} session!`, 'success');
+        const target = redirectUrl || (data.user.role === 'admin' ? '/admin' : '/');
+        router.push(target);
+      } else {
+        setErrorMsg(data.message || 'Quick login failed.');
+      }
+    } catch {
+      setLoading(false);
+    }
   };
 
   return (

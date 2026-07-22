@@ -60,7 +60,9 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
+    '/admin',
     '/admin/:path*',
+    '/dashboard',
     '/dashboard/:path*',
     '/checkout/payment',
     '/login',

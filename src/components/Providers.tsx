@@ -9,8 +9,13 @@ import LoadingScreen from './LoadingScreen';
 import CompareTray from './CompareTray';
 import FloatingWhatsApp from './FloatingWhatsApp';
 import GunCursor from './GunCursor';
+import QuickViewModal from './QuickViewModal';
+import CommandSearchModal from './CommandSearchModal';
+import WishlistDrawer from './WishlistDrawer';
+import CompareModal from './CompareModal';
+import SellAccountModal from './SellAccountModal';
+import CheckoutModal from './CheckoutModal';
 import { useToastStore } from '@/store/toastStore';
-
 import { useAuthStore } from '@/store/authStore';
 
 export default function Providers({ children }: { children: React.ReactNode }) {
@@ -38,6 +43,14 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <CompareTray />
       <FloatingWhatsApp />
 
+      {/* Global Modals & Drawers */}
+      <QuickViewModal />
+      <CommandSearchModal />
+      <WishlistDrawer />
+      <CompareModal />
+      <SellAccountModal />
+      <CheckoutModal />
+
       {/* Slide-in Toast Notifications */}
       <div className="fixed top-6 right-6 z-[99] flex flex-col gap-3 w-full max-w-[360px] pointer-events-none">
         <AnimatePresence>
@@ -52,13 +65,13 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 className="pointer-events-auto flex items-start gap-3 p-4 rounded-xl glass-panel-elevated shadow-lg border border-white/10"
               >
                 {toast.type === 'success' && (
-                  <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
                 )}
                 {toast.type === 'warning' && (
-                  <AlertTriangle className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-5 h-5 text-gold-accent flex-shrink-0 mt-0.5" />
                 )}
                 {toast.type === 'danger' && (
-                  <XCircle className="w-5 h-5 text-danger flex-shrink-0 mt-0.5" />
+                  <XCircle className="w-5 h-5 text-rose-500 flex-shrink-0 mt-0.5" />
                 )}
                 {toast.type === 'info' && (
                   <Info className="w-5 h-5 text-blue-glow flex-shrink-0 mt-0.5" />

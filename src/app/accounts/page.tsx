@@ -5,34 +5,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Compass, Filter, Search, SlidersHorizontal, ArrowUpDown, RefreshCw } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
 import { Pagination } from '@/components/Pagination';
-
-interface AccountListing {
-  id: string;
-  name: string;
-  slug: string;
-  level: number;
-  rank: string;
-  kd: number;
-  popularity: number;
-  uc: number;
-  price: number;
-  oldPrice: number;
-  verified: boolean;
-  featured: boolean;
-  liveStock: boolean;
-  tier: 'mythic' | 'legendary' | 'standard';
-  region: string;
-  images: string[];
-  mythicSetsCount: number;
-  gunSkinsCount: number;
-  xsuitsCount: number;
-  vehiclesCount: number;
-  emotesCount: number;
-  companionsCount: number;
-  inventoryChips: string[];
-  seller: { name: string; rating: number; responseTime: string; verified: boolean };
-  sold: boolean;
-}
+import { AccountListing } from '@/utils/db';
 
 interface PaginatedResponse {
   success: boolean;
@@ -341,7 +314,7 @@ function AccountsInner() {
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {accounts.map((account) => (
-                  <ProductCard key={account.id} {...account} />
+                  <ProductCard key={account.id} account={account} />
                 ))}
               </div>
               <Pagination
